@@ -16,9 +16,15 @@ AIR_DENSITY: Final[float] = round(14.696 * 28.96 / (10.732 * (60 + 459.67)), 8)
 WATER_DENSITY: Final[float] = round(0.999015 * 30.48**3 / 453.59237, 8)
 INITIAL_VRO: Final[float] = 1000.0
 
-def funcionY(ruta: str) -> pd.DataFrame:
-    """Calculate Y function from pressure data."""
-    datos = pd.read_excel(ruta, 'Funcion Y')
+def funcionY(datos: pd.DataFrame) -> pd.DataFrame:
+    """Calculate Y function from pressure data.
+    
+    Args:
+        datos: DataFrame with columns 'Presión kg/cm2' and 'Vr'
+        
+    Returns:
+        DataFrame with calculated 'funcion Y' column
+    """
     initial_pressure = datos['Presión kg/cm2'][0]
     
     datos['funcion Y'] = (initial_pressure - datos['Presión kg/cm2']) / (
@@ -29,10 +35,15 @@ def funcionY(ruta: str) -> pd.DataFrame:
     datos = datos[~(datos['funcion Y'] == 0)]
     return datos.round({'funcion Y': 4})
 
-def balanceMateria(ruta: str) -> pd.DataFrame:
-    """Calculate material balance and error percentages."""
-    df = pd.read_excel(ruta, 'Balance')
-    #len_df = len(df)
+def balanceMateria(df: pd.DataFrame) -> pd.DataFrame:
+    """Calculate material balance and error percentages.
+    
+    Args:
+        df: DataFrame with columns 'Bo m3/m3', 'ρo g/cm3', 'γg 1', 'Rs m3/m3', 'Presión kg/cm2'
+        
+    Returns:
+        DataFrame with calculated Rs and error columns
+    """
     
     # Calculate initial mass
     df['mo'] = INITIAL_VRO * df['Bo m3/m3'] * df['ρo g/cm3']
@@ -54,9 +65,15 @@ def balanceMateria(ruta: str) -> pd.DataFrame:
     df = df.fillna(0)
     return df[['Presión kg/cm2', 'Rs m3/m3', 'Rscalc', 'error %', 'error']].round(2)
 
-def desigualdad(ruta: str) -> pd.DataFrame:
-    """Check inequality conditions for volumetric data."""
-    df = pd.read_excel(ruta, 'Balance')[['Presión kg/cm2', 'Bo m3/m3', 'Rs m3/m3', 'Bg m3/m3']]
+def desigualdad(df: pd.DataFrame) -> pd.DataFrame:
+    """Check inequality conditions for volumetric data.
+    
+    Args:
+        df: DataFrame with columns 'Presión kg/cm2', 'Bo m3/m3', 'Rs m3/m3', 'Bg m3/m3'
+        
+    Returns:
+        DataFrame with inequality check results
+    """
     
     pressure_diff = -np.diff(df['Presión kg/cm2'])
     bo_diff = -np.diff(df['Bo m3/m3'])
@@ -75,10 +92,16 @@ def desigualdad(ruta: str) -> pd.DataFrame:
     df = df[~((df['bo/P'] == 0) & (df['Bg*Rs/P'] == 0))]
     return df[['Presión kg/cm2', 'bo/P', 'Bg*Rs/P', 'condicion']].fillna('').round(5)
 
-def pruebaDensidad(ruta: str) -> pd.DataFrame:
-    """Calculate and verify oil density."""
-    densidad_df = pd.read_excel(ruta, 'Densidad', usecols='A:B')
-    sep_df = pd.read_excel(ruta, 'Densidad', usecols='D:F').set_index('etapas')
+def pruebaDensidad(densidad_df: pd.DataFrame, sep_df: pd.DataFrame) -> pd.DataFrame:
+    """Calculate and verify oil density.
+    
+    Args:
+        densidad_df: DataFrame with density values (columns A:B from 'Densidad' sheet)
+        sep_df: DataFrame with separator stages data (columns D:F from 'Densidad' sheet)
+        
+    Returns:
+        DataFrame with density comparison and error percentage
+    """
     
     # Calculate oil density
     den_oil_calc = (
@@ -100,15 +123,30 @@ def pruebaDensidad(ruta: str) -> pd.DataFrame:
 
 
 if __name__ == '__main__':
+    from data_loader import (
+        load_funcion_y_data,
+        load_balance_data,
+        load_desigualdad_data,
+        load_densidad_data
+    )
+    
     ruta = "C:\\Users\\luis\\Documents\\proyecto base de datos\\validacion_pvt_optimizado\\data\\datosv1 ejemplo.xlsx"
-    fun_y = funcionY(ruta)
+    
+    # Load data
+    datos_funcion_y = load_funcion_y_data(ruta)
+    datos_balance = load_balance_data(ruta)
+    datos_desigualdad = load_desigualdad_data(ruta)
+    densidad_df, sep_df = load_densidad_data(ruta)
+    
+    # Run calculations
+    fun_y = funcionY(datos_funcion_y)
     print(fun_y)
 
-    # balance_result = balanceMateria(ruta)
-    # print(balance_result)
+    balance_result = balanceMateria(datos_balance)
+    print(balance_result)
 
-    # desigualdad_result = desigualdad(ruta)
+    # desigualdad_result = desigualdad(datos_desigualdad)
     # print(desigualdad_result)
 
-    # densidad_result = pruebaDensidad(ruta)
+    # densidad_result = pruebaDensidad(densidad_df, sep_df)
     # print(densidad_result)
