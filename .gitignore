@@ -1,0 +1,19 @@
+# Entornos virtuales
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Archivos de entorno
+.env
+.venv
+ENV/
+env.bak/
+venv.bak/
+
+# Archivos de Jupyter Notebook
+.ipynb_checkpoints
+
+# Archivos de Python
+__pycache__/
