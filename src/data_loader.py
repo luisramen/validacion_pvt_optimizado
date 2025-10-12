@@ -173,3 +173,27 @@ def load_cvd_data(ruta: str, tipo_hc: str) -> Dict[str, pd.DataFrame]:
         'exp_cvd': exp_cvd,
         'masa_c7_gas': masa_c7_gas
     }
+
+
+def load_ajuste_data(ruta: str) -> Dict[str, pd.DataFrame]:
+    """
+    Load data for PVT property adjustments from Excel (Ajuste sheet).
+    
+    Args:
+        ruta: Path to the Excel file
+        
+    Returns:
+        Dictionary with keys:
+        - 'datos_separador': Separator data (columns A:B, first 2 rows)
+        - 'datos_liberacion': Liberation data (columns D:E, first 4 rows)
+        - 'datos_presion': Pressure data (columns G:I)
+    """
+    datos_separador = pd.read_excel(ruta, 'Ajuste', usecols='A:B', nrows=2)
+    datos_liberacion = pd.read_excel(ruta, 'Ajuste', usecols='D:E', nrows=4)
+    datos_presion = pd.read_excel(ruta, 'Ajuste', usecols='G:I')
+    
+    return {
+        'datos_separador': datos_separador,
+        'datos_liberacion': datos_liberacion,
+        'datos_presion': datos_presion
+    }

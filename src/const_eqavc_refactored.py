@@ -112,6 +112,7 @@ def calcular_datos_cvd(
     Returns:
         Updated CVD experiment DataFrame
     """
+    #revisar los rangos en los for y num_stages
     num_stages = 7
     
     # Calculate Nj, Ng, Nl for all stages
