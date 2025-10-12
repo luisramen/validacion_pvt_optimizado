@@ -60,8 +60,7 @@ def calcular_moles_totales(
     tipo_hc: TipoHC,
     fluido_original: pd.DataFrame,
     exp_cvd: pd.DataFrame,
-    datos_yac: pd.DataFrame,
-    densidad: float = 0.6566
+    datos_yac: pd.DataFrame
 ) -> Tuple[float, float, float]:
     """
     Calculate total moles based on hydrocarbon type.
@@ -71,7 +70,6 @@ def calcular_moles_totales(
         fluido_original: Original fluid composition
         exp_cvd: CVD experiment data
         datos_yac: General data
-        densidad: Oil density (default 0.6566 g/cm³)
         
     Returns:
         Tuple of (masa_molar, moles_totales, masa_total)
@@ -87,7 +85,7 @@ def calcular_moles_totales(
             (datos_yac.at[4, 'Valor'] + 273.15)
         )
     else:  # Aceite volátil
-        moles_totales = densidad / masa_molar
+        moles_totales = datos_yac.at[5, 'Valor'] / masa_molar
     
     masa_total = masa_molar * moles_totales
     
@@ -113,16 +111,27 @@ def calcular_datos_cvd(
         Updated CVD experiment DataFrame
     """
     #revisar los rangos en los for y num_stages
-    num_stages = 7
+    num_stages = len(exp_cvd)
     
     # Calculate Nj, Ng, Nl for all stages
     for i in range(num_stages):
         exp_cvd.at[i, 'Nj'] = moles_totales * (1 - exp_cvd.at[i, 'Gpa [% mol]'] / 100)
-        exp_cvd.at[i, 'Ng'] = (
-            exp_cvd.at[i, 'Presion'] * (1 - exp_cvd.at[i, 'Con [% vol]'] / 100) /
-            (GAS_CONSTANT * ATM_TO_KG_CM2 * exp_cvd.at[i, 'Z'] *
-             (datos_yac.at[4, 'Valor'] + 273.15))
-        )
+        
+        # Calculate Ng with validation to avoid division by zero
+        z_factor = exp_cvd.at[i, 'Z']
+        if pd.notna(z_factor) and z_factor != 0:
+            denominador = (
+                GAS_CONSTANT * ATM_TO_KG_CM2 * z_factor *
+                (datos_yac.at[4, 'Valor'] + 273.15)
+            )
+            exp_cvd.at[i, 'Ng'] = (
+                exp_cvd.at[i, 'Presion'] * (1 - exp_cvd.at[i, 'Con [% vol]'] / 100) /
+                denominador
+            )
+        else:
+            # If Z is zero or NaN, set Ng to 0 to avoid division error
+            exp_cvd.at[i, 'Ng'] = 0
+            
         exp_cvd.at[i, 'Nl'] = exp_cvd.at[i, 'Nj'] - exp_cvd.at[i, 'Ng']
     
     # Adjust initial values based on hydrocarbon type
@@ -131,7 +140,7 @@ def calcular_datos_cvd(
         exp_cvd.at[0, 'Nl'] = exp_cvd.at[0, 'Nj']
     
     # Calculate S (moles removed)
-    for i in range(6):
+    for i in range(num_stages-1):
         exp_cvd.at[i + 1, 'S'] = (
             (exp_cvd.at[i + 1, 'Gpa [% mol]'] - exp_cvd.at[i, 'Gpa [% mol]']) / 100
         ) * moles_totales
@@ -186,7 +195,8 @@ def calcular_masa_gas(
     gas_mass_sum = np.insert(gas_mass_sum, 0, 0)
     
     # Calculate gas molecular mass and masses
-    for i in range(7):
+    num_st = len(masa_c7_gas)
+    for i in range(num_st):
         masa_c7_gas.at[i, 'M gas'] = (
             gas_mass_sum[i] +
             gas_etapas.at[11, list_col[i - 1]] * masa_c7_gas.at[i, 'M_C7+ (Gas)']
@@ -205,12 +215,12 @@ def calcular_masa_gas(
         masa_c7_gas.at[0, 'ml g'] = masa_c7_gas.at[0, 'mj g']
     
     # Calculate cumulative masses
-    for i in range(6):
+    for i in range(num_st-1):
         masa_c7_gas.at[i + 1, 'mj g'] = (
             masa_c7_gas.at[i, 'mj g'] - masa_c7_gas.at[i + 1, 'ms g']
         )
     
-    for i in range(1, 7):
+    for i in range(1, num_st):
         masa_c7_gas.at[i, 'ml g'] = (
             masa_c7_gas.at[i, 'mj g'] - masa_c7_gas.at[i, 'mg g']
         )
@@ -351,8 +361,7 @@ def calcular_masa_molecular_c7_cvd(
 
 def calcular_constantes_equilibrio_cvd_completo(
     data: Dict[str, pd.DataFrame],
-    tipo_hc: TipoHC,
-    densidad: float = 0.6566
+    tipo_hc: TipoHC
 ) -> pd.DataFrame:
     """
     Main function to calculate equilibrium constants from CVD data.
@@ -360,7 +369,6 @@ def calcular_constantes_equilibrio_cvd_completo(
     Args:
         data: Dictionary with loaded data from load_cvd_data()
         tipo_hc: Type of hydrocarbon
-        densidad: Oil density (default 0.6566 g/cm³)
         
     Returns:
         DataFrame with equilibrium constants
@@ -380,7 +388,7 @@ def calcular_constantes_equilibrio_cvd_completo(
     
     # Step 2: Calculate total moles
     masa_molar, moles_totales, masa_total = calcular_moles_totales(
-        tipo_hc, fluido_original, exp_cvd, datos_yac, densidad
+        tipo_hc, fluido_original, exp_cvd, datos_yac
     )
     
     # Step 3: Calculate CVD data
@@ -404,7 +412,7 @@ def calcular_constantes_equilibrio_cvd_completo(
     masa_c7_gas = calcular_masa_molecular_c7_cvd(
         masa_c7_gas, comp_aceite, fluido_original, gas_etapas
     )
-    
+    #step 8: agregar calculo de error en masa molecular de c7
     return yi_xi.reset_index()
 
 
@@ -412,7 +420,7 @@ if __name__ == '__main__':
     from data_loader import load_cvd_data
     
     ruta = "C:\\Users\\luis\\Documents\\proyecto base de datos\\validacion_pvt_optimizado\\data\\datosv1 ejemplo.xlsx"
-    tipo_hc = 'Gas y condensado'  # or 'Gas y condensado'
+    tipo_hc = 'Gas y condensado'  # 'Aceite volátil' or 'Gas y condensado'
     
     # Load data
     data = load_cvd_data(ruta, tipo_hc)
