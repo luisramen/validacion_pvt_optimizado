@@ -91,3 +91,85 @@ def load_all_data(ruta: str) -> Dict[str, pd.DataFrame]:
         'densidad': densidad_df,
         'separador': sep_df
     }
+
+
+def load_equilibrio_data(ruta: str) -> Dict[str, pd.DataFrame]:
+    """
+    Load data for equilibrium constant calculations from Excel (AN-LD sheet).
+    
+    Args:
+        ruta: Path to the Excel file
+        
+    Returns:
+        Dictionary with keys:
+        - 'datos_yac': General data and accumulation values
+        - 'fluido_original': Original fluid composition
+        - 'gas_etapas': Gas composition at different stages
+        - 'aceite_residual': Residual oil composition
+        - 'exp_liberacion': Liberation experiment data
+        - 'masa_c7_gas': C7+ mass in gas data
+    """
+    datos_yac = pd.read_excel(ruta, 'AN-LD', usecols='A,B')
+    fluido_original = pd.read_excel(ruta, 'AN-LD', usecols='D:F')
+    gas_etapas = pd.read_excel(ruta, 'AN-LD', usecols='H:O')
+    aceite_residual = pd.read_excel(ruta, 'AN-LD', usecols='Q,R', na_filter=True)
+    exp_liberacion = pd.read_excel(ruta, 'AN-LD', usecols='T:V')
+    masa_c7_gas = pd.read_excel(ruta, 'AN-LD', usecols='X:Z')
+    
+    # Clean data
+    datos_yac.dropna(inplace=True)
+    exp_liberacion.dropna(inplace=True)
+    gas_etapas.dropna(axis=1, how='all', inplace=True)
+    masa_c7_gas.dropna(inplace=True)
+    gas_etapas.set_index('Componentes', inplace=True)
+    
+    return {
+        'datos_yac': datos_yac,
+        'fluido_original': fluido_original,
+        'gas_etapas': gas_etapas,
+        'aceite_residual': aceite_residual,
+        'exp_liberacion': exp_liberacion,
+        'masa_c7_gas': masa_c7_gas
+    }
+
+
+def load_cvd_data(ruta: str, tipo_hc: str) -> Dict[str, pd.DataFrame]:
+    """
+    Load data for CVD (Constant Volume Depletion) experiment.
+    
+    Args:
+        ruta: Path to the Excel file
+        tipo_hc: Type of hydrocarbon ('Aceite volátil' or 'Gas y condensado')
+        
+    Returns:
+        Dictionary with keys:
+        - 'datos_yac': General data and accumulation values
+        - 'fluido_original': Original fluid composition
+        - 'gas_etapas': Gas composition at different stages
+        - 'aceite_residual': Residual oil composition
+        - 'exp_cvd': CVD experiment data
+        - 'masa_c7_gas': C7+ mass in gas data
+    """
+    # Select sheet based on hydrocarbon type
+    sheet_name = 'AV-AVC' if tipo_hc == 'Aceite volátil' else 'GC-AVC'
+    
+    datos_yac = pd.read_excel(ruta, sheet_name, usecols='A,B')
+    fluido_original = pd.read_excel(ruta, sheet_name, usecols='D:F')
+    gas_etapas = pd.read_excel(ruta, sheet_name, usecols='H:N')
+    aceite_residual = pd.read_excel(ruta, sheet_name, usecols='P,Q', na_filter=True)
+    exp_cvd = pd.read_excel(ruta, sheet_name, usecols='S:W')
+    masa_c7_gas = pd.read_excel(ruta, sheet_name, usecols='Y')
+    
+    # Clean data
+    datos_yac.dropna(inplace=True)
+    exp_cvd.dropna(inplace=True)
+    masa_c7_gas.dropna(inplace=True)
+    
+    return {
+        'datos_yac': datos_yac,
+        'fluido_original': fluido_original,
+        'gas_etapas': gas_etapas,
+        'aceite_residual': aceite_residual,
+        'exp_cvd': exp_cvd,
+        'masa_c7_gas': masa_c7_gas
+    }
