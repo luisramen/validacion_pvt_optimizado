@@ -124,12 +124,12 @@ def calcular_constantes_equilibrio_completo(data: Dict[str, pd.DataFrame]) -> pd
         DataFrame with equilibrium constants
     """
     # Extract data
-    datos_yac = data['datos_yac']
-    fluido_original = data['fluido_original']
-    gas_etapas = data['gas_etapas']
-    aceite_residual = data['aceite_residual']
-    exp_liberacion = data['exp_liberacion']
-    masa_c7_gas = data['masa_c7_gas']
+    datos_yac = data['datos_yac_dl']
+    fluido_original = data['fluido_original_dl']
+    gas_etapas = data['gas_etapas_dl']
+    aceite_residual = data['aceite_residual_dl']
+    exp_liberacion = data['exp_dl']
+    masa_c7_gas = data['masa_c7_gas_dl']
     
     # Step 1: Complete compositions
     fluido_original, gas_etapas, aceite_residual = completar_composiciones(
@@ -206,12 +206,12 @@ def calcular_moles_fases(
 
 
 if __name__ == '__main__':
-    from data_loader import load_ld_data
+    from data_loader import load_dl_data
     
     ruta = "C:\\Users\\luis\\Documents\\proyecto base de datos\\validacion_pvt_optimizado\\data\\datosv1 ejemplo.xlsx"
     
     # Load data
-    data = load_ld_data(ruta)
+    data = load_dl_data(ruta)
     
     # Calculate equilibrium constants
     resultado = calcular_constantes_equilibrio_completo(data)

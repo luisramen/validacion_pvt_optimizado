@@ -374,12 +374,12 @@ def calcular_constantes_equilibrio_cvd_completo(
         DataFrame with equilibrium constants
     """
     # Extract data
-    datos_yac = data['datos_yac']
-    fluido_original = data['fluido_original']
-    gas_etapas = data['gas_etapas']
-    aceite_residual = data['aceite_residual']
+    datos_yac = data['datos_yac_cvd']
+    fluido_original = data['fluido_original_cvd']
+    gas_etapas = data['gas_etapas_cvd']
+    aceite_residual = data['aceite_residual_cvd']
     exp_cvd = data['exp_cvd']
-    masa_c7_gas = data['masa_c7_gas']
+    masa_c7_gas = data['masa_c7_gas_cvd']
     
     # Step 1: Complete compositions
     fluido_original, gas_etapas, aceite_residual = completar_composiciones_cvd(

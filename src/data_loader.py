@@ -86,27 +86,27 @@ def load_dl_data(ruta: str) -> Dict[str, pd.DataFrame]:
         - 'exp_liberacion': Liberation experiment data
         - 'masa_c7_gas': C7+ mass in gas data
     """
-    datos_yac = pd.read_excel(ruta, 'AN-LD', usecols='A,B')
-    fluido_original = pd.read_excel(ruta, 'AN-LD', usecols='D:F')
-    gas_etapas = pd.read_excel(ruta, 'AN-LD', usecols='H:O')
-    aceite_residual = pd.read_excel(ruta, 'AN-LD', usecols='Q,R', na_filter=True)
-    exp_liberacion = pd.read_excel(ruta, 'AN-LD', usecols='T:V')
-    masa_c7_gas = pd.read_excel(ruta, 'AN-LD', usecols='X:Z')
+    datos_yac_dl = pd.read_excel(ruta, 'AN-LD', usecols='A,B')
+    fluido_original_dl = pd.read_excel(ruta, 'AN-LD', usecols='D:F')
+    gas_etapas_dl = pd.read_excel(ruta, 'AN-LD', usecols='H:O')
+    aceite_residual_dl = pd.read_excel(ruta, 'AN-LD', usecols='Q,R', na_filter=True)
+    exp_dl = pd.read_excel(ruta, 'AN-LD', usecols='T:V')
+    masa_c7_gas_dl = pd.read_excel(ruta, 'AN-LD', usecols='X:Z')
     
     # Clean data
-    datos_yac.dropna(inplace=True)
-    exp_liberacion.dropna(inplace=True)
-    gas_etapas.dropna(axis=1, how='all', inplace=True)
-    masa_c7_gas.dropna(inplace=True)
-    gas_etapas.set_index('Componentes', inplace=True)
+    datos_yac_dl.dropna(inplace=True)
+    exp_dl.dropna(inplace=True)
+    gas_etapas_dl.dropna(axis=1, how='all', inplace=True)
+    masa_c7_gas_dl.dropna(inplace=True)
+    gas_etapas_dl.set_index('Componentes', inplace=True)
     
     return {
-        'datos_yac': datos_yac,
-        'fluido_original': fluido_original,
-        'gas_etapas': gas_etapas,
-        'aceite_residual': aceite_residual,
-        'exp_liberacion': exp_liberacion,
-        'masa_c7_gas': masa_c7_gas
+        'datos_yac_dl': datos_yac_dl,
+        'fluido_original_dl': fluido_original_dl,
+        'gas_etapas_dl': gas_etapas_dl,
+        'aceite_residual_dl': aceite_residual_dl,
+        'exp_dl': exp_dl,
+        'masa_c7_gas_dl': masa_c7_gas_dl
     }
 
 
@@ -130,25 +130,25 @@ def load_cvd_data(ruta: str, tipo_hc: str) -> Dict[str, pd.DataFrame]:
     # Select sheet based on hydrocarbon type
     sheet_name = 'AV-AVC' if tipo_hc == 'Aceite volátil' else 'GC-AVC'
     
-    datos_yac = pd.read_excel(ruta, sheet_name, usecols='A,B')
-    fluido_original = pd.read_excel(ruta, sheet_name, usecols='D:F')
-    gas_etapas = pd.read_excel(ruta, sheet_name, usecols='H:N')
-    aceite_residual = pd.read_excel(ruta, sheet_name, usecols='P,Q', na_filter=True)
+    datos_yac_cvd = pd.read_excel(ruta, sheet_name, usecols='A,B')
+    fluido_original_cvd = pd.read_excel(ruta, sheet_name, usecols='D:F')
+    gas_etapas_cvd = pd.read_excel(ruta, sheet_name, usecols='H:N')
+    aceite_residual_cvd = pd.read_excel(ruta, sheet_name, usecols='P,Q', na_filter=True)
     exp_cvd = pd.read_excel(ruta, sheet_name, usecols='S:W')
-    masa_c7_gas = pd.read_excel(ruta, sheet_name, usecols='Y')
+    masa_c7_gas_cvd = pd.read_excel(ruta, sheet_name, usecols='Y')
     
     # Clean data
-    datos_yac.dropna(inplace=True)
+    datos_yac_cvd.dropna(inplace=True)
     exp_cvd.dropna(inplace=True)
-    masa_c7_gas.dropna(inplace=True)
+    masa_c7_gas_cvd.dropna(inplace=True)
     
     return {
-        'datos_yac': datos_yac,
-        'fluido_original': fluido_original,
-        'gas_etapas': gas_etapas,
-        'aceite_residual': aceite_residual,
+        'datos_yac_cvd': datos_yac_cvd,
+        'fluido_original_cvd': fluido_original_cvd,
+        'gas_etapas_cvd': gas_etapas_cvd,
+        'aceite_residual_cvd': aceite_residual_cvd,
         'exp_cvd': exp_cvd,
-        'masa_c7_gas': masa_c7_gas
+        'masa_c7_gas_cvd': masa_c7_gas_cvd
     }
 
 

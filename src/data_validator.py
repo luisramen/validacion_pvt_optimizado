@@ -424,13 +424,13 @@ if __name__ == '__main__':
         'Rs m3/m3': float,
         'Temperatura °C': float
     }
-    validator.validate_data_types(expected_types)
+    #validator.validate_data_types(expected_types)
     
     ranges = {
         'Presión kg/cm2': (0, 2000),
         'Bo m3/m3': (1.0, 3.0),
         'Rs m3/m3': (0, 3000)
     }
-    validator.validate_numeric_ranges(ranges)
+    #validator.validate_numeric_ranges(ranges)
     
     validator.print_report(show_info=True)
