@@ -93,9 +93,9 @@ def load_all_data(ruta: str) -> Dict[str, pd.DataFrame]:
     }
 
 
-def load_equilibrio_data(ruta: str) -> Dict[str, pd.DataFrame]:
+def load_ld_data(ruta: str) -> Dict[str, pd.DataFrame]:
     """
-    Load data for equilibrium constant calculations from Excel (AN-LD sheet).
+    Load data for ld experiment (AN-LD sheet).
     
     Args:
         ruta: Path to the Excel file

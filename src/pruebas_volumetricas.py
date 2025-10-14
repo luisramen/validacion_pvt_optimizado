@@ -16,7 +16,7 @@ AIR_DENSITY: Final[float] = round(14.696 * 28.96 / (10.732 * (60 + 459.67)), 8)
 WATER_DENSITY: Final[float] = round(0.999015 * 30.48**3 / 453.59237, 8)
 INITIAL_VRO: Final[float] = 1000.0
 
-def funcionY(datos: pd.DataFrame) -> pd.DataFrame:
+def funcion_y(datos: pd.DataFrame) -> pd.DataFrame:
     """Calculate Y function from pressure data.
     
     Args:
@@ -35,7 +35,7 @@ def funcionY(datos: pd.DataFrame) -> pd.DataFrame:
     datos = datos[~(datos['funcion Y'] == 0)]
     return datos.round({'funcion Y': 4})
 
-def balanceMateria(df: pd.DataFrame) -> pd.DataFrame:
+def balance_materia(df: pd.DataFrame) -> pd.DataFrame:
     """Calculate material balance and error percentages.
     
     Args:
@@ -92,7 +92,7 @@ def desigualdad(df: pd.DataFrame) -> pd.DataFrame:
     df = df[~((df['bo/P'] == 0) & (df['Bg*Rs/P'] == 0))]
     return df[['Presión kg/cm2', 'bo/P', 'Bg*Rs/P', 'condicion']].fillna('').round(5)
 
-def pruebaDensidad(densidad_df: pd.DataFrame, sep_df: pd.DataFrame) -> pd.DataFrame:
+def prueba_densidad(densidad_df: pd.DataFrame, sep_df: pd.DataFrame) -> pd.DataFrame:
     """Calculate and verify oil density.
     
     Args:
@@ -139,14 +139,14 @@ if __name__ == '__main__':
     densidad_df, sep_df = load_densidad_data(ruta)
     
     # Run calculations
-    fun_y = funcionY(datos_funcion_y)
+    fun_y = funcion_y(datos_funcion_y)
     print(fun_y)
 
-    balance_result = balanceMateria(datos_balance)
+    balance_result = balance_materia(datos_balance)
     print(balance_result)
 
     # desigualdad_result = desigualdad(datos_desigualdad)
     # print(desigualdad_result)
 
-    # densidad_result = pruebaDensidad(densidad_df, sep_df)
+    # densidad_result = prueba_densidad(densidad_df, sep_df)
     # print(densidad_result)

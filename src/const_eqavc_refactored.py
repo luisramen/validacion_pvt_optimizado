@@ -16,7 +16,7 @@ GAS_CONSTANT: Final[float] = 82.057  # cm³·atm/(mol·K)
 ATM_TO_KG_CM2: Final[float] = 1.0332
 
 # Type alias for hydrocarbon types
-TipoHC = Literal['Aceite volátil', 'Gas y condensado']
+tipo_hc = Literal['Aceite volátil', 'Gas y condensado']
 
 
 def completar_composiciones_cvd(
@@ -57,7 +57,7 @@ def completar_composiciones_cvd(
 
 
 def calcular_moles_totales(
-    tipo_hc: TipoHC,
+    tipo_hc: tipo_hc,
     fluido_original: pd.DataFrame,
     exp_cvd: pd.DataFrame,
     datos_yac: pd.DataFrame
@@ -96,7 +96,7 @@ def calcular_datos_cvd(
     exp_cvd: pd.DataFrame,
     datos_yac: pd.DataFrame,
     moles_totales: float,
-    tipo_hc: TipoHC
+    tipo_hc: tipo_hc
 ) -> pd.DataFrame:
     """
     Calculate CVD experiment data including moles and Z-factor.
@@ -166,7 +166,7 @@ def calcular_masa_gas(
     exp_cvd: pd.DataFrame,
     masa_molar: float,
     masa_total: float,
-    tipo_hc: TipoHC
+    tipo_hc: tipo_hc
 ) -> pd.DataFrame:
     """
     Calculate gas mass properties including C7+ molecular mass.
@@ -361,7 +361,7 @@ def calcular_masa_molecular_c7_cvd(
 
 def calcular_constantes_equilibrio_cvd_completo(
     data: Dict[str, pd.DataFrame],
-    tipo_hc: TipoHC
+    tipo_hc: tipo_hc
 ) -> pd.DataFrame:
     """
     Main function to calculate equilibrium constants from CVD data.

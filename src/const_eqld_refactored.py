@@ -206,12 +206,12 @@ def calcular_moles_fases(
 
 
 if __name__ == '__main__':
-    from data_loader import load_equilibrio_data
+    from data_loader import load_ld_data
     
     ruta = "C:\\Users\\luis\\Documents\\proyecto base de datos\\validacion_pvt_optimizado\\data\\datosv1 ejemplo.xlsx"
     
     # Load data
-    data = load_equilibrio_data(ruta)
+    data = load_ld_data(ruta)
     
     # Calculate equilibrium constants
     resultado = calcular_constantes_equilibrio_completo(data)
