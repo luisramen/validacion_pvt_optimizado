@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Equilibrium Constants Calculator
+Equilibrium Constants Calculator for differential lib experiment
 
 Calculates equilibrium constants for black oil liberation experiments.
 Refactored for better maintainability and separation of concerns.

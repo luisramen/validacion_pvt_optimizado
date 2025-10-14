@@ -5,7 +5,7 @@ Created on Thu Jul 20 13:16:43 2023
 @author: luis
 """
 
-from typing import Final
+from typing import Final, Dict
 import numpy as np
 import pandas as pd
 
@@ -92,7 +92,7 @@ def desigualdad(df: pd.DataFrame) -> pd.DataFrame:
     df = df[~((df['bo/P'] == 0) & (df['Bg*Rs/P'] == 0))]
     return df[['Presión kg/cm2', 'bo/P', 'Bg*Rs/P', 'condicion']].fillna('').round(5)
 
-def prueba_densidad(densidad_df: pd.DataFrame, sep_df: pd.DataFrame) -> pd.DataFrame:
+def prueba_densidad(densidad_data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Calculate and verify oil density.
     
     Args:
@@ -103,6 +103,8 @@ def prueba_densidad(densidad_df: pd.DataFrame, sep_df: pd.DataFrame) -> pd.DataF
         DataFrame with density comparison and error percentage
     """
     
+    densidad_df = densidad_data['densidad']
+    sep_df = densidad_data['separador']
     # Calculate oil density
     den_oil_calc = (
         (densidad_df.at[1, 'Valor'] * WATER_DENSITY / densidad_df.at[2, 'Valor']) +
@@ -136,7 +138,7 @@ if __name__ == '__main__':
     datos_funcion_y = load_funcion_y_data(ruta)
     datos_balance = load_balance_data(ruta)
     datos_desigualdad = load_desigualdad_data(ruta)
-    densidad_df, sep_df = load_densidad_data(ruta)
+    densidad_data = load_densidad_data(ruta)
     
     # Run calculations
     fun_y = funcion_y(datos_funcion_y)
@@ -148,5 +150,5 @@ if __name__ == '__main__':
     # desigualdad_result = desigualdad(datos_desigualdad)
     # print(desigualdad_result)
 
-    # densidad_result = prueba_densidad(densidad_df, sep_df)
-    # print(densidad_result)
+    densidad_result = prueba_densidad(densidad_data)
+    print(densidad_result)

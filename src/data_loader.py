@@ -64,38 +64,15 @@ def load_densidad_data(ruta: str) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """
     densidad_df = pd.read_excel(ruta, 'Densidad', usecols='A:B')
     sep_df = pd.read_excel(ruta, 'Densidad', usecols='D:F').set_index('etapas')
-    return densidad_df, sep_df
-
-
-def load_all_data(ruta: str) -> Dict[str, pd.DataFrame]:
-    """
-    Load all data from Excel file at once.
-    
-    Args:
-        ruta: Path to the Excel file
-        
-    Returns:
-        Dictionary with keys:
-        - 'funcion_y': Data for Y function
-        - 'balance': Data for material balance
-        - 'desigualdad': Data for inequality check
-        - 'densidad': Density values DataFrame
-        - 'separador': Separator stages DataFrame
-    """
-    densidad_df, sep_df = load_densidad_data(ruta)
-    
     return {
-        'funcion_y': load_funcion_y_data(ruta),
-        'balance': load_balance_data(ruta),
-        'desigualdad': load_desigualdad_data(ruta),
-        'densidad': densidad_df,
+        'densidad':densidad_df, 
         'separador': sep_df
     }
 
 
-def load_ld_data(ruta: str) -> Dict[str, pd.DataFrame]:
+def load_dl_data(ruta: str) -> Dict[str, pd.DataFrame]:
     """
-    Load data for ld experiment (AN-LD sheet).
+    Load data for dl experiment (AN-LD sheet).
     
     Args:
         ruta: Path to the Excel file
@@ -196,4 +173,33 @@ def load_ajuste_data(ruta: str) -> Dict[str, pd.DataFrame]:
         'datos_separador': datos_separador,
         'datos_liberacion': datos_liberacion,
         'datos_presion': datos_presion
+    }
+
+def load_all_data(ruta: str) -> Dict[str, pd.DataFrame]:
+    """
+    Load all data from Excel file at once.
+    
+    Args:
+        ruta: Path to the Excel file
+        
+    Returns:
+        Dictionary with keys:
+        - 'funcion_y': Data for Y function
+        - 'balance': Data for material balance
+        - 'desigualdad': Data for inequality check
+        - 'densidad': Density values DataFrame
+        - 'dl': dl DataFrame
+        - 'cvd': Data for cvd experiment
+        - 'ajuste': Data for PVT property adjustments
+    """
+    #densidad_df, sep_df = load_densidad_data(ruta)
+    
+    return {
+        'funcion_y': load_funcion_y_data(ruta),
+        'balance': load_balance_data(ruta),
+        'desigualdad': load_desigualdad_data(ruta),
+        'densidad': load_densidad_data(ruta),
+        'ld': load_dl_data(ruta),
+        'cvd': load_cvd_data(ruta, tipo_hc=None),
+        'ajuste': load_ajuste_data(ruta)
     }
