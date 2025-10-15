@@ -196,10 +196,11 @@ def calcular_masa_gas(
     
     # Calculate gas molecular mass and masses
     num_st = len(masa_c7_gas)
+    len_comp = len(gas_etapas)
     for i in range(num_st):
         masa_c7_gas.at[i, 'M gas'] = (
             gas_mass_sum[i] +
-            gas_etapas.at[11, list_col[i - 1]] * masa_c7_gas.at[i, 'M_C7+ (Gas)']
+            gas_etapas.at[len_comp-1, list_col[i - 1]] * masa_c7_gas.at[i, 'M_C7+ (Gas)']
         ) / 100
         
         masa_c7_gas.at[i, 'ms g'] = masa_c7_gas.at[i, 'M gas'] * exp_cvd.at[i, 'S']
@@ -339,13 +340,13 @@ def calcular_masa_molecular_c7_cvd(
     """
     columns = gas_etapas.columns.values
     list_col = list(columns[1:])
-    
+    len_comp = len(gas_etapas)
     # Calculate sum of products for liquid
     sumprod = np.zeros(len(list_col))
     for i, col in enumerate(list_col):
         sumprod[i] = (
-            comp_aceite[col][:11].values / 100 *
-            fluido_original['Masa molecular'][:11].values
+            comp_aceite[col][:len_comp-1].values / 100 *
+            fluido_original['Masa molecular'][:len_comp-1].values
         ).sum()
     sumprod = np.insert(sumprod, 0, 0)
     
@@ -353,7 +354,7 @@ def calcular_masa_molecular_c7_cvd(
     for i, col in enumerate(list_col):
         masa_c7_gas.at[i + 1, 'MC7+'] = (
             (masa_c7_gas.at[i + 1, 'Ml g/mol'] - sumprod[i + 1]) /
-            (comp_aceite[col][11] / 100)
+            (comp_aceite[col][len_comp-1] / 100)
         )
     
     return masa_c7_gas

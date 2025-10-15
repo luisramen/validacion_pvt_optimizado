@@ -59,8 +59,8 @@ def completar_composiciones(
     aceite_residual: pd.DataFrame
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Complete compositions to 100% by calculating C7+ fraction."""
-    len_datos = len(fluido_original) - 1
-    fluido_original.at[len_datos, 'Recombinado [% Mol]'] = (
+    len_df = len(fluido_original) - 1
+    fluido_original.at[len_df, 'Recombinado [% Mol]'] = (
         100 - fluido_original['Recombinado [% Mol]'].sum()
     )
     
@@ -68,7 +68,7 @@ def completar_composiciones(
     for col in columns:
         gas_etapas.at['C7+', col] = 100 - gas_etapas[col].sum()
     
-    aceite_residual.at[len_datos, '[% Mol]'] = (
+    aceite_residual.at[len_df, '[% Mol]'] = (
         100.0 - aceite_residual['[% Mol]'].sum()
     )
     
@@ -176,11 +176,12 @@ def calcular_moles_fases(
     
     # Calculate fluid moles
     moles_fluido = fluido_original[['Componente']].copy()
+    len_df = len(moles_fluido)
     moles_fluido['Recombinado'] = (
         fluido_original['Recombinado [% Mol]'] * No_std / 100
     )
-    moles_fluido.at[12, 'Componente'] = 'Total'
-    moles_fluido.at[12, 'Recombinado'] = moles_fluido['Recombinado'].sum()
+    moles_fluido.at[len_df, 'Componente'] = 'Total'
+    moles_fluido.at[len_df, 'Recombinado'] = moles_fluido['Recombinado'].sum()
     moles_fluido.set_index('Componente', inplace=True)
     
     # Calculate gas moles
@@ -191,7 +192,7 @@ def calcular_moles_fases(
     # Calculate oil moles
     moles_aceite = pd.DataFrame(columns=columns, index=gas_etapas.index)
     moles_aceite[columns[0]] = (
-        moles_fluido['Recombinado'][:12].values - moles_gas[columns[0]].values
+        moles_fluido['Recombinado'][:len_df].values - moles_gas[columns[0]].values
     )
     
     for i in range(1, len(columns)):
@@ -204,6 +205,8 @@ def calcular_moles_fases(
     
     return moles_fluido, moles_gas, moles_aceite
 
+
+#agregar calculos en el df masa_c7_gas
 
 if __name__ == '__main__':
     from data_loader import load_dl_data
