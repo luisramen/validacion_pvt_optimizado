@@ -19,7 +19,7 @@ ATM_TO_KG_CM2: Final[float] = 1.0332
 tipo_hc = Literal['Aceite volátil', 'Gas y condensado']
 
 
-def completar_composiciones_cvd(
+def complete_cvd_compositions(
     fluido_original: pd.DataFrame,
     gas_etapas: pd.DataFrame,
     aceite_residual: pd.DataFrame
@@ -56,7 +56,7 @@ def completar_composiciones_cvd(
     return fluido_original, gas_etapas, aceite_residual
 
 
-def calcular_moles_totales(
+def calculate_total_moles(
     tipo_hc: tipo_hc,
     fluido_original: pd.DataFrame,
     exp_cvd: pd.DataFrame,
@@ -92,7 +92,7 @@ def calcular_moles_totales(
     return masa_molar, moles_totales, masa_total
 
 
-def calcular_datos_cvd(
+def calculate_cvd_data(
     exp_cvd: pd.DataFrame,
     datos_yac: pd.DataFrame,
     moles_totales: float,
@@ -159,7 +159,7 @@ def calcular_datos_cvd(
     return exp_cvd
 
 
-def calcular_masa_gas(
+def calculate_gas_mass(
     masa_c7_gas: pd.DataFrame,
     gas_etapas: pd.DataFrame,
     fluido_original: pd.DataFrame,
@@ -232,7 +232,7 @@ def calcular_masa_gas(
     return masa_c7_gas
 
 
-def calcular_moles_fases_cvd(
+def calculate_cvd_phase_moles(
     fluido_original: pd.DataFrame,
     gas_etapas: pd.DataFrame,
     exp_cvd: pd.DataFrame
@@ -287,7 +287,7 @@ def calcular_moles_fases_cvd(
     return moles_fluido, moles_gas, moles_gasextra, moles_aceite
 
 
-def calcular_constantes_equilibrio_cvd(
+def calculate_cvd_equilibrium_constants(
     gas_etapas: pd.DataFrame,
     moles_aceite: pd.DataFrame
 ) -> pd.DataFrame:
@@ -320,7 +320,7 @@ def calcular_constantes_equilibrio_cvd(
     return yi_xi, comp_aceite
 
 
-def calcular_masa_molecular_c7_cvd(
+def calculate_cvd_c7_molecular_mass(
     masa_c7_gas: pd.DataFrame,
     comp_aceite: pd.DataFrame,
     fluido_original: pd.DataFrame,
@@ -360,7 +360,7 @@ def calcular_masa_molecular_c7_cvd(
     return masa_c7_gas
 
 
-def calcular_constantes_equilibrio_cvd_completo(
+def calculate_complete_cvd_equilibrium_constants(
     data: Dict[str, pd.DataFrame],
     tipo_hc: tipo_hc
 ) -> pd.DataFrame:
@@ -383,34 +383,34 @@ def calcular_constantes_equilibrio_cvd_completo(
     masa_c7_gas = data['masa_c7_gas_cvd']
     
     # Step 1: Complete compositions
-    fluido_original, gas_etapas, aceite_residual = completar_composiciones_cvd(
+    fluido_original, gas_etapas, aceite_residual = complete_cvd_compositions(
         fluido_original, gas_etapas, aceite_residual
     )
     
     # Step 2: Calculate total moles
-    masa_molar, moles_totales, masa_total = calcular_moles_totales(
+    masa_molar, moles_totales, masa_total = calculate_total_moles(
         tipo_hc, fluido_original, exp_cvd, datos_yac
     )
     
     # Step 3: Calculate CVD data
-    exp_cvd = calcular_datos_cvd(exp_cvd, datos_yac, moles_totales, tipo_hc)
+    exp_cvd = calculate_cvd_data(exp_cvd, datos_yac, moles_totales, tipo_hc)
     
     # Step 4: Calculate gas mass properties
-    masa_c7_gas = calcular_masa_gas(
+    masa_c7_gas = calculate_gas_mass(
         masa_c7_gas, gas_etapas, fluido_original, exp_cvd,
         masa_molar, masa_total, tipo_hc
     )
     
     # Step 5: Calculate moles in phases
-    moles_fluido, moles_gas, moles_gasextra, moles_aceite = calcular_moles_fases_cvd(
+    moles_fluido, moles_gas, moles_gasextra, moles_aceite = calculate_cvd_phase_moles(
         fluido_original, gas_etapas, exp_cvd
     )
     
     # Step 6: Calculate equilibrium constants
-    yi_xi, comp_aceite = calcular_constantes_equilibrio_cvd(gas_etapas, moles_aceite)
+    yi_xi, comp_aceite = calculate_cvd_equilibrium_constants(gas_etapas, moles_aceite)
     
     # Step 7: Calculate C7+ molecular mass
-    masa_c7_gas = calcular_masa_molecular_c7_cvd(
+    masa_c7_gas = calculate_cvd_c7_molecular_mass(
         masa_c7_gas, comp_aceite, fluido_original, gas_etapas
     )
     #step 8: agregar calculo de error en masa molecular de c7
@@ -427,5 +427,5 @@ if __name__ == '__main__':
     data = load_cvd_data(ruta, tipo_hc)
     
     # Calculate equilibrium constants
-    resultado = calcular_constantes_equilibrio_cvd_completo(data, tipo_hc)
+    resultado = calculate_complete_cvd_equilibrium_constants(data, tipo_hc)
     print(resultado)

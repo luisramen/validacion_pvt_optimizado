@@ -1,145 +1,145 @@
 import pandas as pd
 
-from ajuste_rsbo import ajustar_propiedades_pvt
+from ajuste_rsbo import adjust_pvt_properties
 from data_loader import load_all_data
 from data_validator import DataFrameValidator
-from pruebas_volumetricas import funcion_y, balance_materia, desigualdad, prueba_densidad
-from const_eqavc_refactored import calcular_constantes_equilibrio_cvd_completo
-from const_eqld_refactored import calcular_constantes_equilibrio_completo
+from pruebas_volumetricas import y_function, material_balance, inequality_check, density_test
+from const_eqavc_refactored import calculate_complete_cvd_equilibrium_constants
+from const_eqld_refactored import calculate_complete_equilibrium_constants
 
 #cargar todos los datos del excel
 ruta = "C:\\Users\\luis\\Documents\\proyecto base de datos\\validacion_pvt_optimizado\\data\\datosv1 ejemplo.xlsx"
 data = load_all_data(ruta)
 
-pruebas_registradas = [
+registered_tests = [
     {
         'nombre': 'Función Y',
         'dataframes_requeridos': ['funcion_y'],
-        'funcion': funcion_y
+        'funcion': y_function
     },
     {
         'nombre': 'Balance',
         'dataframes_requeridos': ['balance'],
-        'funcion': balance_materia
+        'funcion': material_balance
     },
     {
         'nombre': 'Desigualdad',
         'dataframes_requeridos': ['desigualdad'],
-        'funcion': desigualdad
+        'funcion': inequality_check
     },
     {
         'nombre': 'Densidad',
         'dataframes_requeridos': ['densidad', 'separador'],
-        'funcion': prueba_densidad,
+        'funcion': density_test,
         'requiere_dict': True
     },
     {
         'nombre': 'AVC',
         'dataframes_requeridos': ['datos_yac_cvd', 'fluido_original_cvd', 'gas_etapas_cvd', 'aceite_residual_cvd',
         'exp_cvd', 'masa_c7_gas_cvd'],
-        'funcion': calcular_constantes_equilibrio_cvd_completo,
+        'funcion': calculate_complete_cvd_equilibrium_constants,
         'requiere_dict': True
     },
     {
         'nombre': 'ld',
         'dataframes_requeridos': ['datos_yac_dl', 'fluido_original_dl', 'gas_etapas_dl', 'aceite_residual_dl',
         'exp_dl', 'masa_c7_gas_dl'],
-        'funcion': calcular_constantes_equilibrio_completo,
+        'funcion': calculate_complete_equilibrium_constants,
         'requiere_dict': True
     },
     {
         'nombre': 'Ajuste',
         'dataframes_requeridos': ['datos_separador', 'datos_liberacion', 'datos_presion'],
-        'funcion': ajustar_propiedades_pvt,
+        'funcion': adjust_pvt_properties,
         'requiere_dict': True
     }
 ]
 
-disponibilidad = {}
-dataframes_planos = {}
+availability = {}
+flat_dataframes = {}
 
-def validar_dataframe(df, nombre):
-    """Valida un DataFrame y muestra el reporte.
+def validate_dataframe(df, nombre):
+    """Validate a DataFrame and show the report.
     
     Returns:
-        bool: True si el DataFrame tiene datos, False si está vacío
+        bool: True if DataFrame has data, False if empty
     """
     validator = DataFrameValidator(df, nombre)
-    es_valido = validator.validate_not_empty()
+    is_valid = validator.validate_not_empty()
     #validator.print_report(show_info=True)
-    return es_valido
+    return is_valid
 
-# ver la forma de guardar en un diccionario los resultados que estan en un diccionario anidado
-def indexar_dataframes(datos, prefijo=''):
-    """Indexa todos los DataFrames, incluyendo los anidados en diccionarios."""
+# See how to save results that are in a nested dictionary
+def index_dataframes(datos, prefijo=''):
+    """Index all DataFrames, including those nested in dictionaries."""
     for nombre, valor in datos.items():
         if isinstance(valor, pd.DataFrame):
-            dataframes_planos[nombre] = valor
-            disponibilidad[nombre] = validar_dataframe(valor, nombre)
+            flat_dataframes[nombre] = valor
+            availability[nombre] = validate_dataframe(valor, nombre)
         elif isinstance(valor, dict):
             for nombre2, valor2 in valor.items():
                 if isinstance(valor2, pd.DataFrame):
-                    dataframes_planos[nombre2] = valor2
-                    disponibilidad[nombre2] = validar_dataframe(valor2, nombre2)
+                    flat_dataframes[nombre2] = valor2
+                    availability[nombre2] = validate_dataframe(valor2, nombre2)
 
 
-indexar_dataframes(data)
-print(disponibilidad)
+index_dataframes(data)
+print(availability)
 
 
 print(f"\n{'='*80}")
-print("DISPONIBILIDAD DE DATOS")
+print("DATA AVAILABILITY")
 print(f"{'='*80}")
-for nombre, disponible in disponibilidad.items():
-    estado = "✓ Disponible" if disponible else "✗ Faltante"
+for nombre, disponible in availability.items():
+    estado = "✓ Available" if disponible else "✗ Missing"
     print(f"  {nombre:30s} : {estado}")
 print(f"{'='*80}\n")
 
-# Ejecutar pruebas según disponibilidad
-resultados_pruebas = {}
+# Execute tests according to availability
+test_results = {}
 
-for prueba in pruebas_registradas:
-    nombre_prueba = prueba['nombre']
-    dfs_requeridos = prueba['dataframes_requeridos']
-    funcion = prueba['funcion']
-    requiere_dict = prueba.get('requiere_dict', False)
+for test in registered_tests:
+    test_name = test['nombre']
+    required_dfs = test['dataframes_requeridos']
+    function = test['funcion']
+    requires_dict = test.get('requiere_dict', False)
     
-    # Verificar si todos los DataFrames requeridos están disponibles
-    puede_ejecutar = all(disponibilidad.get(df_req, False) for df_req in dfs_requeridos)
+    # Check if all required DataFrames are available
+    can_execute = all(availability.get(df_req, False) for df_req in required_dfs)
     
-    if puede_ejecutar:
-        print(f"\n▶ Ejecutando prueba: {nombre_prueba}")
+    if can_execute:
+        print(f"\n▶ Executing test: {test_name}")
         try:
-            if requiere_dict:
-                # Preparar diccionario con los DataFrames requeridos
-                datos_prueba = {df_nombre: dataframes_planos[df_nombre] for df_nombre in dfs_requeridos}
-                resultado = funcion(datos_prueba)
+            if requires_dict:
+                # Prepare dictionary with required DataFrames
+                test_data = {df_name: flat_dataframes[df_name] for df_name in required_dfs}
+                result = function(test_data)
             else:
-                # Pasar DataFrames individuales como argumentos
-                dfs = [dataframes_planos[df_nombre] for df_nombre in dfs_requeridos]
-                resultado = funcion(*dfs)
+                # Pass individual DataFrames as arguments
+                dfs = [flat_dataframes[df_name] for df_name in required_dfs]
+                result = function(*dfs)
             
-            resultados_pruebas[nombre_prueba] = {'status': 'success', 'resultado': resultado}
-            print(f"  ✓ {nombre_prueba} completada exitosamente")
+            test_results[test_name] = {'status': 'success', 'resultado': result}
+            print(f"  ✓ {test_name} completed successfully")
             
         except Exception as e:
-            resultados_pruebas[nombre_prueba] = {'status': 'error', 'error': str(e)}
-            print(f"  ✗ Error en {nombre_prueba}: {e}")
+            test_results[test_name] = {'status': 'error', 'error': str(e)}
+            print(f"  ✗ Error in {test_name}: {e}")
     else:
-        faltantes = [df for df in dfs_requeridos if not disponibilidad.get(df, False)]
-        resultados_pruebas[nombre_prueba] = {'status': 'skipped', 'faltantes': faltantes}
-        print(f"\n⊘ Omitiendo prueba: {nombre_prueba}")
-        print(f"  DataFrames faltantes: {', '.join(faltantes)}")
+        missing = [df for df in required_dfs if not availability.get(df, False)]
+        test_results[test_name] = {'status': 'skipped', 'faltantes': missing}
+        print(f"\n⊘ Skipping test: {test_name}")
+        print(f"  Missing DataFrames: {', '.join(missing)}")
 
 print(f"\n{'='*80}")
-print("RESUMEN DE EJECUCIÓN")
+print("EXECUTION SUMMARY")
 print(f"{'='*80}")
-exitosas = sum(1 for r in resultados_pruebas.values() if r['status'] == 'success')
-errores = sum(1 for r in resultados_pruebas.values() if r['status'] == 'error')
-omitidas = sum(1 for r in resultados_pruebas.values() if r['status'] == 'skipped')
-print(f"  Exitosas: {exitosas}")
-print(f"  Con errores: {errores}")
-print(f"  Omitidas: {omitidas}")
+successful = sum(1 for r in test_results.values() if r['status'] == 'success')
+errors = sum(1 for r in test_results.values() if r['status'] == 'error')
+skipped = sum(1 for r in test_results.values() if r['status'] == 'skipped')
+print(f"  Successful: {successful}")
+print(f"  With errors: {errors}")
+print(f"  Skipped: {skipped}")
 print(f"{'='*80}\n")
 
-print(resultados_pruebas)
+print(test_results)

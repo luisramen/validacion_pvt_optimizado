@@ -16,26 +16,26 @@ AIR_DENSITY: Final[float] = round(14.696 * 28.96 / (10.732 * (60 + 459.67)), 8)
 WATER_DENSITY: Final[float] = round(0.999015 * 30.48**3 / 453.59237, 8)
 INITIAL_VRO: Final[float] = 1000.0
 
-def funcion_y(datos: pd.DataFrame) -> pd.DataFrame:
+def y_function(data: pd.DataFrame) -> pd.DataFrame:
     """Calculate Y function from pressure data.
     
     Args:
-        datos: DataFrame with columns 'Presión kg/cm2' and 'Vr'
+        data: DataFrame with columns 'Presión kg/cm2' and 'Vr'
         
     Returns:
         DataFrame with calculated 'funcion Y' column
     """
-    initial_pressure = datos['Presión kg/cm2'][0]
+    initial_pressure = data['Presión kg/cm2'][0]
     
-    datos['funcion Y'] = (initial_pressure - datos['Presión kg/cm2']) / (
-        datos['Presión kg/cm2'] * (datos['Vr'] - 1)
+    data['funcion Y'] = (initial_pressure - data['Presión kg/cm2']) / (
+        data['Presión kg/cm2'] * (data['Vr'] - 1)
     )
     
-    datos = datos.fillna(0)
-    datos = datos[~(datos['funcion Y'] == 0)]
-    return datos.round({'funcion Y': 4})
+    data = data.fillna(0)
+    data = data[~(data['funcion Y'] == 0)]
+    return data.round({'funcion Y': 4})
 
-def balance_materia(df: pd.DataFrame) -> pd.DataFrame:
+def material_balance(df: pd.DataFrame) -> pd.DataFrame:
     """Calculate material balance and error percentages.
     
     Args:
@@ -65,7 +65,7 @@ def balance_materia(df: pd.DataFrame) -> pd.DataFrame:
     df = df.fillna(0)
     return df[['Presión kg/cm2', 'Rs m3/m3', 'Rscalc', 'error %', 'error']].round(2)
 
-def desigualdad(df: pd.DataFrame) -> pd.DataFrame:
+def inequality_check(df: pd.DataFrame) -> pd.DataFrame:
     """Check inequality conditions for volumetric data.
     
     Args:
@@ -92,33 +92,32 @@ def desigualdad(df: pd.DataFrame) -> pd.DataFrame:
     df = df[~((df['bo/P'] == 0) & (df['Bg*Rs/P'] == 0))]
     return df[['Presión kg/cm2', 'bo/P', 'Bg*Rs/P', 'condicion']].fillna('').round(5)
 
-def prueba_densidad(densidad_data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+def density_test(density_data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Calculate and verify oil density.
     
     Args:
-        densidad_df: DataFrame with density values (columns A:B from 'Densidad' sheet)
-        sep_df: DataFrame with separator stages data (columns D:F from 'Densidad' sheet)
+        density_data: Dictionary with density values and separator data
         
     Returns:
         DataFrame with density comparison and error percentage
     """
     
-    densidad_df = densidad_data['densidad']
-    sep_df = densidad_data['separador']
+    density_df = density_data['densidad']
+    sep_df = density_data['separador']
     # Calculate oil density
     den_oil_calc = (
-        (densidad_df.at[1, 'Valor'] * WATER_DENSITY / densidad_df.at[2, 'Valor']) +
+        (density_df.at[1, 'Valor'] * WATER_DENSITY / density_df.at[2, 'Valor']) +
         (AIR_DENSITY * (sep_df[['Gravedad especifica', 'Rs']].prod(axis=1).sum()) / 
-         densidad_df.at[2, 'Valor'])
+         density_df.at[2, 'Valor'])
     )
     
     # Convert units from lb/ft3 to g/cm3
     den_oil_calc_gcm3 = round(den_oil_calc * 453.5937 / 30.48**3, 5)
-    error_percent = round(abs((den_oil_calc_gcm3 - densidad_df.at[0, 'Valor']) / 
-                             densidad_df.at[0, 'Valor']) * 100, 2)
+    error_percent = round(abs((den_oil_calc_gcm3 - density_df.at[0, 'Valor']) / 
+                             density_df.at[0, 'Valor']) * 100, 2)
     
     return pd.DataFrame({
-        'densidad': [densidad_df.at[0, 'Valor']],
+        'densidad': [density_df.at[0, 'Valor']],
         'densidad calc': [den_oil_calc_gcm3],
         'error %': [error_percent]
     })
@@ -141,14 +140,14 @@ if __name__ == '__main__':
     densidad_data = load_densidad_data(ruta)
     
     # Run calculations
-    fun_y = funcion_y(datos_funcion_y)
+    fun_y = y_function(datos_funcion_y)
     print(fun_y)
 
-    balance_result = balance_materia(datos_balance)
+    balance_result = material_balance(datos_balance)
     print(balance_result)
 
-    # desigualdad_result = desigualdad(datos_desigualdad)
-    # print(desigualdad_result)
+    # inequality_result = inequality_check(datos_desigualdad)
+    # print(inequality_result)
 
-    densidad_result = prueba_densidad(densidad_data)
-    print(densidad_result)
+    density_result = density_test(densidad_data)
+    print(density_result)

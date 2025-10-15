@@ -18,7 +18,7 @@ STD_PRESSURE: Final[float] = 1.0  # atm
 ATM_TO_KG_CM2: Final[float] = 1.0332
 
 
-def calcular_propiedades_iniciales(
+def calculate_initial_properties(
     datos_yac: pd.DataFrame,
     fluido_original: pd.DataFrame
 ) -> Dict[str, float]:
@@ -53,7 +53,7 @@ def calcular_propiedades_iniciales(
     }
 
 
-def completar_composiciones(
+def complete_compositions(
     fluido_original: pd.DataFrame,
     gas_etapas: pd.DataFrame,
     aceite_residual: pd.DataFrame
@@ -75,7 +75,7 @@ def completar_composiciones(
     return fluido_original, gas_etapas, aceite_residual
 
 
-def calcular_datos_liberacion(
+def calculate_liberation_data(
     exp_liberacion: pd.DataFrame,
     No_std: float,
     relmolar: float
@@ -113,7 +113,7 @@ def calcular_datos_liberacion(
     return exp_liberacion
 
 
-def calcular_constantes_equilibrio_completo(data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+def calculate_complete_equilibrium_constants(data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     """
     Main function to calculate equilibrium constants from loaded data.
     
@@ -132,20 +132,20 @@ def calcular_constantes_equilibrio_completo(data: Dict[str, pd.DataFrame]) -> pd
     masa_c7_gas = data['masa_c7_gas_dl']
     
     # Step 1: Complete compositions
-    fluido_original, gas_etapas, aceite_residual = completar_composiciones(
+    fluido_original, gas_etapas, aceite_residual = complete_compositions(
         fluido_original, gas_etapas, aceite_residual
     )
     
     # Step 2: Calculate initial properties
-    props = calcular_propiedades_iniciales(datos_yac, fluido_original)
+    props = calculate_initial_properties(datos_yac, fluido_original)
     
     # Step 3: Calculate liberation data
-    exp_liberacion = calcular_datos_liberacion(
+    exp_liberacion = calculate_liberation_data(
         exp_liberacion, props['No_std'], props['relmolar']
     )
     
     # Step 4: Calculate moles in phases
-    moles_fluido, moles_gas, moles_aceite = calcular_moles_fases(
+    moles_fluido, moles_gas, moles_aceite = calculate_phase_moles(
         fluido_original, gas_etapas, exp_liberacion, props['No_std']
     )
     
@@ -165,7 +165,7 @@ def calcular_constantes_equilibrio_completo(data: Dict[str, pd.DataFrame]) -> pd
     return const_equilibrio.reset_index().round(4)
 
 
-def calcular_moles_fases(
+def calculate_phase_moles(
     fluido_original: pd.DataFrame,
     gas_etapas: pd.DataFrame,
     exp_liberacion: pd.DataFrame,
@@ -217,5 +217,5 @@ if __name__ == '__main__':
     data = load_dl_data(ruta)
     
     # Calculate equilibrium constants
-    resultado = calcular_constantes_equilibrio_completo(data)
+    resultado = calculate_complete_equilibrium_constants(data)
     print(resultado)

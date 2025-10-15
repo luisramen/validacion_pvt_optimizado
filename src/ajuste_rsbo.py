@@ -10,33 +10,33 @@ import pandas as pd
 from typing import Dict, Tuple
 
 
-def separar_por_presion_saturacion(
-    datos_presion: pd.DataFrame,
-    presion_saturacion: float
+def separate_by_saturation_pressure(
+    pressure_data: pd.DataFrame,
+    saturation_pressure: float
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """
     Separate pressure data into above and below saturation pressure.
     
     Args:
-        datos_presion: Pressure data with P, Bo, Rs columns
-        presion_saturacion: Saturation pressure value
+        pressure_data: Pressure data with P, Bo, Rs columns
+        saturation_pressure: Saturation pressure value
         
     Returns:
-        Tuple of (datos_sobre_pb, datos_bajo_pb)
+        Tuple of (above_pb_data, below_pb_data)
     """
-    datos_sobre_pb = datos_presion.loc[
-        datos_presion['P (a) kg/cm2'] > presion_saturacion
+    above_pb_data = pressure_data.loc[
+        pressure_data['P (a) kg/cm2'] > saturation_pressure
     ].copy()
     
-    datos_bajo_pb = datos_presion.loc[
-        datos_presion['P (a) kg/cm2'] <= presion_saturacion
+    below_pb_data = pressure_data.loc[
+        pressure_data['P (a) kg/cm2'] <= saturation_pressure
     ].copy()
     
-    return datos_sobre_pb, datos_bajo_pb
+    return above_pb_data, below_pb_data
 
 
-def ajustar_bo_sobre_pb(
-    datos_sobre_pb: pd.DataFrame,
+def adjust_bo_above_pb(
+    above_pb_data: pd.DataFrame,
     bo_sep: float,
     bo_lib: float
 ) -> pd.DataFrame:
@@ -44,77 +44,77 @@ def ajustar_bo_sobre_pb(
     Adjust Bo for pressures above saturation pressure.
     
     Args:
-        datos_sobre_pb: Data for pressures above saturation
+        above_pb_data: Data for pressures above saturation
         bo_sep: Bo value from separator
         bo_lib: Bo value from liberation
         
     Returns:
         DataFrame with adjusted Bo column
     """
-    factor_ajuste = bo_sep / bo_lib
-    datos_sobre_pb['Bo ajustado m3/m3'] = datos_sobre_pb['Bo m3/m3'] * factor_ajuste
-    return datos_sobre_pb
+    adjustment_factor = bo_sep / bo_lib
+    above_pb_data['Bo ajustado m3/m3'] = above_pb_data['Bo m3/m3'] * adjustment_factor
+    return above_pb_data
 
 
-def ajustar_propiedades_bajo_pb(
-    datos_bajo_pb: pd.DataFrame,
-    datos_separador: pd.DataFrame,
-    datos_liberacion: pd.DataFrame
+def adjust_properties_below_pb(
+    below_pb_data: pd.DataFrame,
+    separator_data: pd.DataFrame,
+    liberation_data: pd.DataFrame
 ) -> pd.DataFrame:
     """
     Adjust Bo and Rs for pressures below saturation pressure.
     
     Args:
-        datos_bajo_pb: Data for pressures below saturation
-        datos_separador: Separator data
-        datos_liberacion: Liberation data
+        below_pb_data: Data for pressures below saturation
+        separator_data: Separator data
+        liberation_data: Liberation data
         
     Returns:
         DataFrame with adjusted Bo and Rs columns
     """
-    bo_sep = datos_separador.at[1, 'Valor']
-    bo_lib_sat = datos_liberacion.at[1, 'Valor.1']
-    bo_lib_res = datos_liberacion.at[2, 'Valor.1']
-    rs_sep = datos_separador.at[0, 'Valor']
-    rs_lib = datos_liberacion.at[0, 'Valor.1']
+    bo_sep = separator_data.at[1, 'Valor']
+    bo_lib_sat = liberation_data.at[1, 'Valor.1']
+    bo_lib_res = liberation_data.at[2, 'Valor.1']
+    rs_sep = separator_data.at[0, 'Valor']
+    rs_lib = liberation_data.at[0, 'Valor.1']
     
     # Calculate adjustment factor for Bo interpolation
     factor_bo = (bo_lib_res - bo_sep) / (bo_lib_sat - bo_lib_res)
     
     # Adjust Bo using interpolation formula
-    datos_bajo_pb['Bo ajustado m3/m3'] = (
-        bo_sep + (bo_lib_sat - datos_bajo_pb['Bo m3/m3']) * factor_bo
+    below_pb_data['Bo ajustado m3/m3'] = (
+        bo_sep + (bo_lib_sat - below_pb_data['Bo m3/m3']) * factor_bo
     )
     
     # Adjust Rs using separator/liberation ratio
-    datos_bajo_pb['Rs ajustado m3/m3'] = (
-        datos_bajo_pb['Rs m3/m3'] * (rs_sep / rs_lib)
+    below_pb_data['Rs ajustado m3/m3'] = (
+        below_pb_data['Rs m3/m3'] * (rs_sep / rs_lib)
     )
     
-    return datos_bajo_pb
+    return below_pb_data
 
 
-def ajustar_rs_sobre_pb(
-    datos_sobre_pb: pd.DataFrame,
-    datos_bajo_pb: pd.DataFrame
+def adjust_rs_above_pb(
+    above_pb_data: pd.DataFrame,
+    below_pb_data: pd.DataFrame
 ) -> pd.DataFrame:
     """
     Assign Rs value from saturation point to all above saturation data.
     
     Args:
-        datos_sobre_pb: Data for pressures above saturation
-        datos_bajo_pb: Data for pressures below saturation
+        above_pb_data: Data for pressures above saturation
+        below_pb_data: Data for pressures below saturation
         
     Returns:
         DataFrame with Rs values assigned
     """
     # Get Rs at saturation pressure (first point in below saturation data)
-    rs_saturacion = datos_bajo_pb['Rs ajustado m3/m3'].iloc[0]
-    datos_sobre_pb['Rs ajustado m3/m3'] = rs_saturacion
-    return datos_sobre_pb
+    saturation_rs = below_pb_data['Rs ajustado m3/m3'].iloc[0]
+    above_pb_data['Rs ajustado m3/m3'] = saturation_rs
+    return above_pb_data
 
 
-def ajustar_propiedades_pvt(data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+def adjust_pvt_properties(data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     """
     Adjust PVT properties (Rs and Bo) based on separator and liberation data.
     
@@ -128,36 +128,36 @@ def ajustar_propiedades_pvt(data: Dict[str, pd.DataFrame]) -> pd.DataFrame:
         DataFrame with adjusted Rs and Bo properties
     """
     # Extract data
-    datos_separador = data['datos_separador']
-    datos_liberacion = data['datos_liberacion']
-    datos_presion = data['datos_presion']
+    separator_data = data['datos_separador']
+    liberation_data = data['datos_liberacion']
+    pressure_data = data['datos_presion']
     
     # Get saturation pressure
-    presion_saturacion = datos_liberacion.at[3, 'Valor.1']
+    saturation_pressure = liberation_data.at[3, 'Valor.1']
     
     # Separate data by saturation pressure
-    datos_sobre_pb, datos_bajo_pb = separar_por_presion_saturacion(
-        datos_presion, presion_saturacion
+    above_pb_data, below_pb_data = separate_by_saturation_pressure(
+        pressure_data, saturation_pressure
     )
     
     # Adjust Bo for above saturation pressure
-    datos_sobre_pb = ajustar_bo_sobre_pb(
-        datos_sobre_pb,
-        datos_separador.at[1, 'Valor'],
-        datos_liberacion.at[1, 'Valor.1']
+    above_pb_data = adjust_bo_above_pb(
+        above_pb_data,
+        separator_data.at[1, 'Valor'],
+        liberation_data.at[1, 'Valor.1']
     )
     
     # Adjust Bo and Rs for below saturation pressure
-    datos_bajo_pb = ajustar_propiedades_bajo_pb(
-        datos_bajo_pb, datos_separador, datos_liberacion
+    below_pb_data = adjust_properties_below_pb(
+        below_pb_data, separator_data, liberation_data
     )
     
     # Assign Rs to above saturation data
-    datos_sobre_pb = ajustar_rs_sobre_pb(datos_sobre_pb, datos_bajo_pb)
+    above_pb_data = adjust_rs_above_pb(above_pb_data, below_pb_data)
     
     # Combine and return results
-    resultado = pd.concat([datos_sobre_pb, datos_bajo_pb]).round(4)
-    return resultado
+    result = pd.concat([above_pb_data, below_pb_data]).round(4)
+    return result
 
 
 # Legacy function for backward compatibility
@@ -173,7 +173,7 @@ def ajuste(ruta: str) -> pd.DataFrame:
     """
     from data_loader import load_ajuste_data
     data = load_ajuste_data(ruta)
-    return ajustar_propiedades_pvt(data)
+    return adjust_pvt_properties(data)
 
 
 if __name__ == '__main__':
@@ -185,5 +185,5 @@ if __name__ == '__main__':
     data = load_ajuste_data(ruta)
     
     # Adjust PVT properties
-    resultado = ajustar_propiedades_pvt(data)
-    print(resultado)
+    result = adjust_pvt_properties(data)
+    print(result)
