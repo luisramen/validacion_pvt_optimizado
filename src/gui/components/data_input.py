@@ -152,7 +152,7 @@ def render_manual_input():
         existing_df,
         num_rows="dynamic",
         width='stretch',
-        hide_index=False,
+        hide_index=True,
         key=f"editor_{data_key}"
     )
     
